@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, Denice</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --rose: #6b7c45;
+        --blush: #c8d5a0;
+        --cream: #f2f4ec;
+        --gold: #a89050;
+        --deep: #1c2210;
+        --soft: #5a6b35;
+        --petal: #dde5c0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: 'Josefin Sans', sans-serif;
+        background: var(--cream);
+        color: var(--deep);
+        overflow-x: hidden;
+        cursor: none;
+    }
+
+    /* ─── PASSWORD SCREEN ─── */
+    #lockScreen {
+        position: fixed; inset: 0;
+        background: linear-gradient(160deg, #0e1408 0%, #1e2e0e 50%, #0e1408 100%);
+        z-index: 9000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 0;
+    }
+    #lockScreen::before {
+        content: '';
+        position: absolute; inset: 0;
+        background:
+        radial-gradient(ellipse at 20% 50%, rgba(107,124,69,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(168,144,80,0.14) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    .lock-box {
+        text-align: center;
+        max-width: 380px;
+        width: 90%;
+        position: relative;
+        z-index: 1;
+        animation: fadeIn 1.2s ease forwards;
+    }
+    .lock-icon {
+        font-size: 2.8rem;
+        margin-bottom: 1rem;
+        display: block;
+        animation: heartbeat 1.6s ease-in-out infinite;
+    }
+    .lock-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1.8rem, 6vw, 2.8rem);
+        font-style: italic;
+        color: var(--blush);
+        margin-bottom: 0.4em;
+    }
+    .lock-sub {
+        font-family: 'Josefin Sans', sans-serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 2.4rem;
+    }
+    .lock-input-wrap {
+        position: relative;
+        margin-bottom: 1.2rem;
+    }
+    .lock-input {
+        width: 100%;
+        padding: 14px 50px 14px 20px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(168,144,80,0.35);
+        border-radius: 4px;
+        color: var(--blush);
+        font-family: 'Josefin Sans', sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.3em;
+        text-align: center;
+        outline: none;
+        transition: border-color 0.3s;
+        text-transform: uppercase;
+    }
+    .lock-input::placeholder { color: rgba(200,213,160,0.3); letter-spacing: 0.2em; text-transform: none; }
+    .lock-input:focus { border-color: var(--gold); }
+    .lock-eye {
+        position: absolute;
+        right: 14px; top: 50%;
+        transform: translateY(-50%);
+        background: none; border: none;
+        color: rgba(168,144,80,0.5);
+        cursor: pointer;
+        font-size: 1rem;
+        transition: color 0.2s;
+    }
+    .lock-eye:hover { color: var(--gold); }
+    .lock-btn {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid var(--gold);
+        background: transparent;
+        color: var(--gold);
+        font-family: 'Josefin Sans', sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.4s;
+        position: relative;
+        overflow: hidden;
+        border-radius: 4px;
+    }
+    .lock-btn::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: var(--gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: -1;
+    }
+    .lock-btn:hover { color: var(--deep); }
+    .lock-btn:hover::before { transform: scaleX(1); }
+    .lock-error {
+        margin-top: 0.8rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.2em;
+        color: #8a9e50;
+        opacity: 0;
+        transition: opacity 0.3s;
+        text-transform: uppercase;
+    }
+    .lock-error.show { opacity: 1; }
+    .lock-shake {
+        animation: shake 0.4s ease;
+    }
+    @keyframes shake {
+        0%,100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+    }
+    #lockScreen.unlocking {
+        animation: fadeOut 0.8s ease forwards;
+    }
+    @keyframes fadeOut {
+        from { opacity: 1; }
+        to   { opacity: 0; pointer-events: none; }
+    }
+
+    /* Custom cursor */
+    .cursor {
+        width: 12px; height: 12px;
+        background: var(--rose);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        transition: transform 0.1s, width 0.2s, height 0.2s;
+        mix-blend-mode: multiply;
+    }
+
+    /* ─── FLOATING HEARTS ─── */
+    .hearts-bg {
+        position: fixed; inset: 0;
+        pointer-events: none; z-index: 0;
+        overflow: hidden;
+    }
+    .heart {
+        position: absolute;
+        bottom: -60px;
+        animation: floatUp linear infinite;
+        opacity: 0;
+        font-size: 1.2rem;
+        color: var(--blush);
+        filter: drop-shadow(0 0 4px var(--rose));
+    }
+    @keyframes floatUp {
+        0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+        10%  { opacity: 0.6; }
+        90%  { opacity: 0.3; }
+        100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+        min-height: 100vh;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 24px;
+    }
+
+    /* ─── WELCOME ─── */
+    #welcome {
+        background: linear-gradient(160deg, #0e1408 0%, #1e2e0e 50%, #0e1408 100%);
+        overflow: hidden;
+    }
+    #welcome::before {
+        content: '';
+        position: absolute; inset: 0;
+        background:
+        radial-gradient(ellipse at 20% 50%, rgba(107,124,69,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(168,144,80,0.14) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    .welcome-inner {
+        text-align: center;
+        max-width: 680px;
+        animation: fadeIn 2s ease forwards;
+    }
+    .ornament {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(3rem, 10vw, 7rem);
+        color: var(--gold);
+        line-height: 1;
+        letter-spacing: 0.05em;
+        opacity: 0.15;
+        display: block;
+        margin-bottom: -20px;
+    }
+    .welcome-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.4rem, 8vw, 5rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--blush);
+        line-height: 1.15;
+        margin-bottom: 0.5em;
+        text-shadow: 0 2px 30px rgba(107,124,69,0.5);
+    }
+    .welcome-sub {
+        font-family: 'Josefin Sans', sans-serif;
+        font-weight: 200;
+        font-size: clamp(0.75rem, 2vw, 0.95rem);
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 2.5rem;
+    }
+    .welcome-msg {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(1rem, 2.5vw, 1.25rem);
+        font-style: italic;
+        font-weight: 300;
+        color: rgba(200,213,160,0.8);
+        line-height: 1.8;
+        max-width: 480px;
+        margin: 0 auto 3rem;
+    }
+    .btn-enter {
+        display: inline-block;
+        padding: 14px 48px;
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        font-family: 'Josefin Sans', sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        text-decoration: none;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.4s;
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-enter::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: var(--gold);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s ease;
+        z-index: -1;
+    }
+    .btn-enter:hover { color: var(--deep); }
+    .btn-enter:hover::before { transform: scaleX(1); }
+
+    /* ─── GALLERY ─── */
+    #gallery { background: var(--cream); padding: 80px 24px; }
+    .section-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2rem, 6vw, 3.5rem);
+        font-weight: 300;
+        font-style: italic;
+        color: var(--rose);
+        text-align: center;
+        margin-bottom: 0.4em;
+    }
+    .section-line { width: 60px; height: 1px; background: var(--gold); margin: 0 auto 1.2em; }
+    .section-caption {
+        font-family: 'Josefin Sans', sans-serif;
+        font-weight: 200;
+        font-size: 0.8rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--soft);
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        max-width: 1100px;
+        width: 100%;
+    }
+    .photo-card {
+        position: relative;
+        aspect-ratio: 3/4;
+        overflow: hidden;
+        border-radius: 4px;
+        box-shadow: 0 8px 40px rgba(28,34,16,0.14);
+        cursor: pointer;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .photo-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(28,34,16,0.22); }
+    .photo-card img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+        display: block;
+    }
+    .photo-card:hover img { transform: scale(1.06); }
+    .photo-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(to top, rgba(14,20,8,0.88) 0%, transparent 55%);
+        display: flex; flex-direction: column;
+        justify-content: flex-end;
+        padding: 20px 18px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+    .photo-card:hover .photo-overlay { opacity: 1; }
+    .photo-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); opacity: 0.6; line-height: 1; margin-bottom: 4px; }
+    .photo-caption { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; color: var(--petal); line-height: 1.4; }
+    .photo-placeholder {
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, #c8d5a0, #dde5c0);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 10px;
+        transition: transform 0.6s ease;
+    }
+    .photo-card:hover .photo-placeholder { transform: scale(1.06); }
+    .ph-icon { font-size: 2.5rem; opacity: 0.45; }
+    .ph-label { font-family: 'Josefin Sans', sans-serif; font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--soft); text-align: center; padding: 0 16px; }
+    .upload-hint { margin-top: 2rem; text-align: center; font-family: 'Josefin Sans', sans-serif; font-size: 0.75rem; letter-spacing: 0.2em; color: var(--soft); opacity: 0.6; }
+
+    /* ─── LOVE LETTER ─── */
+    #letter { background: linear-gradient(160deg, #0e1408 0%, #1e2e0e 100%); padding: 80px 24px; }
+    .letter-wrap { max-width: 700px; width: 100%; position: relative; }
+    .letter-paper {
+        background: rgba(242,244,236,0.04);
+        border: 1px solid rgba(168,144,80,0.2);
+        border-radius: 6px;
+        padding: clamp(36px, 6vw, 64px) clamp(28px, 6vw, 64px);
+        position: relative;
+        backdrop-filter: blur(6px);
+    }
+    .letter-paper::before { content: '❝'; position: absolute; top: 20px; left: 24px; font-family: 'Cormorant Garamond', serif; font-size: 5rem; color: var(--rose); opacity: 0.2; line-height: 1; }
+    .letter-greeting { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-style: italic; color: var(--gold); margin-bottom: 1.8rem; }
+    .letter-body { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.2vw, 1.2rem); font-weight: 300; color: rgba(200,213,160,0.85); line-height: 2; margin-bottom: 1.2rem; }
+    .letter-closing { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.2vw, 1.2rem); font-style: italic; color: var(--gold); margin-top: 2rem; }
+
+    /* ─── CLOSING ─── */
+    #closing { background: var(--cream); text-align: center; padding: 80px 24px; }
+    .closing-heart { font-size: 3.5rem; animation: heartbeat 1.6s ease-in-out infinite; display: inline-block; margin-bottom: 1.5rem; }
+    @keyframes heartbeat { 0%,100%{transform:scale(1);} 14%{transform:scale(1.2);} 28%{transform:scale(1);} 42%{transform:scale(1.15);} 70%{transform:scale(1);} }
+    .closing-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 5vw, 3rem); font-style: italic; color: var(--rose); margin-bottom: 1rem; }
+    .closing-text { font-family: 'Josefin Sans', sans-serif; font-weight: 200; font-size: 0.85rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--soft); max-width: 420px; margin: 0 auto; line-height: 2; }
+
+    /* ─── MUSIC PLAYER ─── */
+    .music-bar {
+        position: fixed; bottom: 24px; right: 24px; z-index: 100;
+        display: flex; align-items: center; gap: 10px;
+        background: rgba(14,20,8,0.88);
+        border: 1px solid rgba(168,144,80,0.25);
+        padding: 10px 18px; border-radius: 40px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+    .music-btn { background: none; border: none; cursor: pointer; color: var(--gold); font-size: 1rem; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+    .music-btn:hover { transform: scale(1.15); }
+    .music-label { font-family: 'Josefin Sans', sans-serif; font-size: 0.68rem; letter-spacing: 0.2em; color: rgba(200,213,160,0.6); text-transform: uppercase; }
+    .music-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rose); animation: pulse 1.4s ease-in-out infinite; }
+    .music-dot.paused { animation: none; background: var(--soft); }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.5);opacity:0.5;} }
+
+    /* ─── NAV DOTS ─── */
+    .nav-dots { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+    .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--soft); cursor: pointer; transition: all 0.3s; border: none; }
+    .nav-dot.active { background: var(--rose); transform: scale(1.4); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeIn { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── LIGHTBOX ─── */
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(14,20,8,0.93); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+    .lightbox.open { display: flex; }
+    .lb-inner { max-width: 80vw; max-height: 80vh; text-align: center; }
+    .lb-inner img { max-width: 100%; max-height: 70vh; object-fit: contain; border: 1px solid rgba(168,144,80,0.2); }
+    .lb-caption { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: var(--blush); margin-top: 14px; }
+    .lb-close { position: absolute; top: 24px; right: 28px; color: var(--gold); font-size: 1.6rem; cursor: pointer; background: none; border: none; font-family: 'Cormorant Garamond', serif; transition: opacity 0.2s; }
+    .lb-close:hover { opacity: 0.6; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+        .gallery-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+        .nav-dots { display: none; }
+        .music-bar { bottom: 16px; right: 16px; }
+        .letter-paper { padding: 28px 20px; }
+    }
+    </style>
+    </head>
+    <body>
+
+    <!-- ════ PASSWORD SCREEN ════ -->
+    <div id="lockScreen">
+    <div class="lock-box">
+        <span class="lock-icon">🔒</span>
+        <h1 class="lock-title">For You, Denice</h1>
+        <p class="lock-sub">Enter the secret password</p>
+        <div class="lock-input-wrap">
+        <input class="lock-input" type="password" id="pwInput" placeholder="Password" maxlength="20"
+            onkeydown="if(event.key==='Enter') checkPassword()">
+        <button class="lock-eye" id="eyeBtn" onclick="togglePwVisibility()" title="Show/Hide">👁</button>
+        </div>
+        <button class="lock-btn" onclick="checkPassword()">Enter ♡</button>
+        <p class="lock-error" id="lockError">Wrong password. Try again.</p>
+    </div>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- Floating hearts -->
+    <div class="hearts-bg" id="heartsContainer"></div>
+
+    <!-- Navigation dots -->
+    <div class="nav-dots">
+    <button class="nav-dot active" onclick="scrollToSection('welcome')" title="Welcome"></button>
+    <button class="nav-dot" onclick="scrollToSection('gallery')" title="Gallery"></button>
+    <button class="nav-dot" onclick="scrollToSection('letter')" title="Letter"></button>
+    <button class="nav-dot" onclick="scrollToSection('closing')" title="Closing"></button>
+    </div>
+
+    <!-- Music player -->
+    <div class="music-bar">
+    <div class="music-dot" id="musicDot"></div>
+    <span class="music-label"></span>
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Play/Pause">▶</button>
+    </div>
+
+    <audio id="bgMusic" loop>
+    <!-- <source src="your-song.mp3" type="audio/mpeg"> -->
+    </audio>
+
+    <!-- ════ SECTION 1: WELCOME ════ -->
+    <section id="welcome">
+    <div class="welcome-inner">
+        <span class="ornament">✦</span>
+        <h1 class="welcome-title">For you,<br>Denice</h1>
+        <p class="welcome-sub">A little something, made with love</p>
+        <p class="welcome-msg">
+        Every day with you feels like the most beautiful kind of blessing —
+        one I never want to take for granted. This is for you, Denice.
+        </p>
+        <button class="btn-enter" onclick="scrollToSection('gallery')">Open My Heart</button>
+    </div>
+    </section>
+
+    <!-- ════ SECTION 2: GALLERY ════ -->
+    <section id="gallery">
+    <h2 class="section-title reveal">Happy Birthday Disney Princess</h2>
+    <div class="section-line reveal"></div>
+    <p class="section-caption reveal">Five images I treasure</p>
+
+    <div class="gallery-grid">
+
+        <div class="photo-card reveal" onclick="openLightbox(0)">
+        <img id="img0"
+            src="https://scontent.fdvo1-1.fna.fbcdn.net/v/t39.30808-6/714955075_122125677951194216_5672671276802810148_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeHw3G7WVeS4nOVOYDif1sNvP-EGQ5SoBv8_4QZDlKgG_8AtyZN-SReDAAzMnOPBUvkQAdrMLDj33XWfoGdVzJA4&_nc_ohc=66rumlItxRYQ7kNvwEislNH&_nc_oc=AdqrkEHXIM43WN9GUNO0eFudqdRbASHu5VtKgOoUMwy_DmBmkqJ8bee-6Wac_zpCGqQ&_nc_zt=23&_nc_ht=scontent.fdvo1-1.fna&_nc_gid=_cB3GDULJ1Sk7eDGUM-ArA&_nc_ss=7b2a8&oh=00_Af83qo1o3gth42iEkvNMhVfZAxHqz7urdV8V5B72y6I7bA&oe=6A27361E"
+            alt="Memory 1"
+            onerror="this.style.display='none'; document.getElementById('ph0').style.display='flex';">
+        <div class="photo-placeholder" id="ph0" style="display:none;">
+            <div class="ph-icon">🌿</div>
+            <div class="ph-label">Replace URL with Photo 1</div>
+        </div>
+        <div class="photo-overlay">
+            <div class="photo-num">01</div>
+            <div class="photo-caption">Your smile is one of my favorite things. ✨</div>
+        </div>
+        </div>
+
+        <div class="photo-card reveal" onclick="openLightbox(1)">
+        <img id="img1"
+            src="https://scontent.fdvo1-2.fna.fbcdn.net/v/t39.30808-6/714955410_122125678131194216_9136896390469394534_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeHyv3wiShT5CDkCcpYp9y-u2CL_Cjh70ovYIv8KOHvSi6SaYM5LyCkVQC6VEP_f0Fb-KU6iNNoAtkVbasBS_L1r&_nc_ohc=v9XsMxpLK-UQ7kNvwEpMxuA&_nc_oc=Adr7iGoSqqG9YyH1VTTWVIRAScJottqquFT4JHAGHCcwex3oE-kt8WZ8QXE19WkRjQ8&_nc_zt=23&_nc_ht=scontent.fdvo1-2.fna&_nc_gid=G3Dghn024N2NmngpVnTCZA&_nc_ss=7b2a8&oh=00_Af9a1sPqsmQhNK1PqjnCBRiu-6Q9XXJOIpzKrxhrAYBKdg&oe=6A273F5D"
+            alt="Memory 2"
+            onerror="this.style.display='none'; document.getElementById('ph1').style.display='flex';">
+        <div class="photo-placeholder" id="ph1" style="display:none;">
+            <div class="ph-icon">🌙</div>
+            <div class="ph-label">Replace URL with Photo 2</div>
+        </div>
+        <div class="photo-overlay">
+            <div class="photo-num">02</div>
+            <div class="photo-caption">Every day, I find another reason to like you more. ✨</div>
+        </div>
+        </div>
+
+        <div class="photo-card reveal" onclick="openLightbox(2)">
+        <img id="img2"
+            src="https://scontent.fdvo1-2.fna.fbcdn.net/v/t39.30808-6/716670179_122125678641194216_417198509706218712_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeG6awj8klzVD893KGeh535EFDOY3XvFDZEUM5jde8UNkawBUKvyVWU2aCAcoBpPSSN8ae5kHY48UuHHcZATa-7n&_nc_ohc=v3MN1pF8qy0Q7kNvwHvIu38&_nc_oc=AdpktWoni9Iy6RCu47d0vmqqMMbyKSALn_7JCa0j3c6zGdlq8sFH3tg_eLBXTZMiDz4&_nc_zt=23&_nc_ht=scontent.fdvo1-2.fna&_nc_gid=esWOiTBB-oAp8LCPnQHE5w&_nc_ss=7b2a8&oh=00_Af9T_Aqc1K_WuvzDpJJAhjPbMNx5kvvoGenv62R7EniNbQ&oe=6A275415"
+            alt="Memory 3"
+            onerror="this.style.display='none'; document.getElementById('ph2').style.display='flex';">
+        <div class="photo-placeholder" id="ph2" style="display:none;">
+            <div class="ph-icon">☀️</div>
+            <div class="ph-label">Replace URL with Photo 3</div>
+        </div>
+        <div class="photo-overlay">
+            <div class="photo-num">03</div>
+            <div class="photo-caption">The more I know you, the more I admire you. ❤️</div>
+        </div>
+        </div>
+
+        <div class="photo-card reveal" onclick="openLightbox(3)">
+        <img id="img3"
+            src="https://scontent.fdvo1-2.fna.fbcdn.net/v/t39.30808-6/714824056_122125678755194216_6428035024634008788_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeF2FlblCxo52cHAvuFIgnfwsfZFmtI3anSx9kWa0jdqdBBc-H-aYiZMC6Gegp_thlCJxoR75kHhLBD71g_GEbly&_nc_ohc=-R38_S-E96wQ7kNvwH3ZjJ3&_nc_oc=Ado-6pAglcxtbi0oZIPtjEB-YIMHmnG6bUbTeOLfemO0luMKg7mXlF6H4gdrB_uEj0g&_nc_zt=23&_nc_ht=scontent.fdvo1-2.fna&_nc_gid=UGi45r2dYX9vhBEG41cgIw&_nc_ss=7b2a8&oh=00_Af-7RSRO661ol7VsSzLF10C7BRxOxZm4jmE6mF5bPJDvDQ&oe=6A27447D"
+            alt="Memory 4"
+            onerror="this.style.display='none'; document.getElementById('ph3').style.display='flex';">
+        <div class="photo-placeholder" id="ph3" style="display:none;">
+            <div class="ph-icon">🍃</div>
+            <div class="ph-label">Replace URL with Photo 4</div>
+        </div>
+        <div class="photo-overlay">
+            <div class="photo-num">04</div>
+            <div class="photo-caption">The more I know you, the more my heart chooses you. 💖</div>
+        </div>
+        </div>
+
+        <div class="photo-card reveal" onclick="openLightbox(4)">
+        <img id="img4"
+            src="https://scontent.fdvo1-1.fna.fbcdn.net/v/t39.30808-6/714541594_122125678911194216_3386754994777119475_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeEWdNl2w1nScfM1krEUgRFUb4s-aL5ORj1viz5ovk5GPZwhxepQ_dsZOwIpOrBxhANOMCXtS8jS0jRGBmSiZpwE&_nc_ohc=aN2uN50Kkw8Q7kNvwGEPncw&_nc_oc=AdoZauKHLidNgJFmK3oNSvVTTP641z816vo4eonELcmhIxXnd6hGhAhK1vII4S_elg0&_nc_zt=23&_nc_ht=scontent.fdvo1-1.fna&_nc_gid=CFO7UoNaAHK2Kmmzeo_ncQ&_nc_ss=7b2a8&oh=00_Af_Vfz3dqH146Hl1a-Rx6Pw1XtASFmyIiYu3qEsDi5THLA&oe=6A27377A"
+            alt="Memory 5"
+            onerror="this.style.display='none'; document.getElementById('ph4').style.display='flex';">
+        <div class="photo-placeholder" id="ph4" style="display:none;">
+            <div class="ph-icon">💫</div>
+            <div class="ph-label">Replace URL with Photo 5</div>
+        </div>
+        <div class="photo-overlay">
+            <div class="photo-num">05</div>
+            <div class="photo-caption">My favorite person, always</div>
+        </div>
+        </div>
+
+    </div>
+    <p class="upload-hint">DENICE MARIE TARE</p>
+    </section>
+
+    <!-- ════ SECTION 3: LOVE LETTER ════ -->
+    <section id="letter">
+    <h2 class="section-title reveal" style="color:var(--gold);">Happy Birthday! 🎉❤️</h2>
+    <div class="section-line reveal"></div>
+    <p class="section-caption reveal" style="color:rgba(200,213,160,0.5);">Words I've been meaning to say</p>
+
+    <div class="letter-wrap reveal">
+        <div class="letter-paper">
+        <p class="letter-greeting">My dearest Denice,</p>
+        <p class="letter-body">
+        Even though we've only recently gotten to know each other,
+            I'm really grateful that our paths crossed. In such a short time,
+            you've already brought smiles, good conversations, and a special kind of happiness into my days. 
+            Getting to know you has been one of the nicest parts of this year
+        </p>
+        <p class="letter-body">
+        On your birthday, I hope you're surrounded by love,
+        laughter, and all the things that make you happy.
+        May this new chapter of your life bring you success, good health,
+        unforgettable memories, and countless reasons to smile.
+        </p>
+        <p class="letter-body">
+            I may not have known you for very long,
+            but I genuinely appreciate you and look forward to creating more wonderful memories together.
+            Enjoy your special day—you deserve all the happiness in the world.
+        </p>
+        <p class="letter-body">
+            Happy Birthday once again. Stay amazing, and never stop being the wonderful person that you are. 💖
+        </p>
+        <p class="letter-closing">Forever yours, with everything I have. ♡</p>
+        </div>
+    </div>
+    </section>
+
+    <!-- ════ SECTION 4: CLOSING ════ -->
+    <section id="closing">
+    <div class="closing-heart">❤️</div>
+    <h2 class="closing-title reveal">Always & Forever,<br>Denice</h2>
+    <p class="closing-text reveal">
+    Lastly, I just want you to know how thankful I am that I had the chance to meet you.
+    Even though we haven't known each other for very long, you've already become someone special to me.
+    I admire your kindness, your smile, and the way you bring positivity wherever you go.
+
+    I hope you continue to grow, achieve your goals, and find happiness in everything you do.
+    Always believe in yourself, because you are capable of amazing things. No matter where life takes you,
+    I hope it brings you countless reasons to smile and moments you'll always cherish.
+
+    Once again, happy birthday! Enjoy every second of your special day and make the most of every moment. 
+    I'm looking forward to knowing you better, sharing more laughs, and creating beautiful memories together in the days ahead. 
+    Wishing you a year filled with happiness, success, and all the things your heart desires. ❤️🎂✨
+    </p>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <div class="lb-inner">
+        <img id="lbImg" src="" alt="">
+        <p class="lb-caption" id="lbCaption"></p>
+    </div>
+    </div>
+
+    <script>
+    const CORRECT_PASSWORD = 'TARE';
+
+    function checkPassword() {
+        const input = document.getElementById('pwInput').value.trim().toUpperCase();
+        const err   = document.getElementById('lockError');
+        const box   = document.querySelector('.lock-box');
+
+        if (input === CORRECT_PASSWORD) {
+        const lock = document.getElementById('lockScreen');
+        lock.classList.add('unlocking');
+        setTimeout(() => { lock.style.display = 'none'; }, 800);
+        } else {
+        err.classList.add('show');
+        box.classList.remove('lock-shake');
+        void box.offsetWidth;
+        box.classList.add('lock-shake');
+        setTimeout(() => err.classList.remove('show'), 2500);
+        }
+    }
+
+    function togglePwVisibility() {
+        const inp = document.getElementById('pwInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top  = e.clientY + 'px';
+    });
+
+    const heartSymbols = ['♡','❤','✦','✿','❋','♥','✸'];
+    const container = document.getElementById('heartsContainer');
+    function spawnHeart() {
+        const h = document.createElement('span');
+        h.className = 'heart';
+        h.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.fontSize = (Math.random() * 1 + 0.7) + 'rem';
+        const dur = (Math.random() * 10 + 10) + 's';
+        h.style.animationDuration = dur;
+        h.style.animationDelay = (Math.random() * 3) + 's';
+        container.appendChild(h);
+        setTimeout(() => h.remove(), parseFloat(dur) * 1000 + 3000);
+    }
+    setInterval(spawnHeart, 1200);
+    for (let i = 0; i < 6; i++) spawnHeart();
+
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver(entries => {
+        entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('visible'), i * 80);
+            revealObs.unobserve(e.target);
+        }
+        });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => revealObs.observe(r));
+
+    const sections = ['welcome','gallery','letter','closing'];
+    const dots = document.querySelectorAll('.nav-dot');
+    function updateDots() {
+        sections.forEach((id, i) => {
+        const el = document.getElementById(id);
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= window.innerHeight/2 && rect.bottom >= window.innerHeight/2) {
+            dots.forEach(d => d.classList.remove('active'));
+            dots[i].classList.add('active');
+        }
+        });
+    }
+    window.addEventListener('scroll', updateDots);
+    function scrollToSection(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    const audio = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicDot = document.getElementById('musicDot');
+    let playing = false;
+    function toggleMusic() {
+        if (!audio.src || audio.src === window.location.href) {
+        musicBtn.textContent = '🎵';
+        setTimeout(() => musicBtn.textContent = '▶', 1500);
+        return;
+        }
+        if (playing) {
+        audio.pause(); musicBtn.textContent = '▶'; musicDot.classList.add('paused');
+        } else {
+        audio.play(); musicBtn.textContent = '⏸'; musicDot.classList.remove('paused');
+        }
+        playing = !playing;
+    }
+
+    const captions = [
+        'The day everything felt perfect with you',
+        'Late nights and laughing until our sides hurt',
+        'Golden light and your beautiful smile',
+        'Simple moments that mean the world to me',
+        'My favorite person, always'
+    ];
+    function openLightbox(idx) {
+        const img   = document.getElementById('img' + idx);
+        const lb    = document.getElementById('lightbox');
+        const lbImg = document.getElementById('lbImg');
+        const lbCap = document.getElementById('lbCaption');
+        if (img && img.style.display !== 'none' && img.src) {
+        lbImg.src = img.src;
+        lbImg.style.display = 'block';
+        } else {
+        lbImg.style.display = 'none';
+        }
+        lbCap.textContent = captions[idx];
+        lb.classList.add('open');
+    }
+    function closeLightbox(e) {
+        if (!e || e.target.id === 'lightbox' || e.target.className === 'lb-close') {
+        document.getElementById('lightbox').classList.remove('open');
+        }
+    }
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeLightbox({ target: { id: 'lightbox' } });
+    });
+    </script>
+    </body>
+    </html>
